@@ -68,9 +68,10 @@ bool tohex_Key256(CKey256 * k, unsigned char buffer[], int buflen)
 }
 
 extern "C" EXPORT
-CKey256* fromhex_Key256(std::string const & s)
-{ auto k = new lxr::Key256(true);
-  k->fromHex(s);
+CKey256* fromhex_Key256(const char * hex)
+{ if (!hex || strlen(hex) != 256 * 2 / 8) { return nullptr; }
+  auto k = new lxr::Key256(true);
+  k->fromHex(std::string(hex));
   CKey256 * r = new CKey256;
   r->ptr = k;
   return r;

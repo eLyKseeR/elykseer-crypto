@@ -71,7 +71,7 @@ value cpp_mk_key256(value unit)
 } // extern C
 
 /*
- *   cpp_mk_key256 : unit -> ptr
+ *   cpp_from_hex_key256 : string -> ptr
  */
 extern "C" {
 value cpp_from_hex_key256(value vs)
@@ -79,6 +79,7 @@ value cpp_from_hex_key256(value vs)
     CAMLparam1(vs);
     CAMLlocal1(res);
     auto p = fromhex_Key256(String_val(vs));
+    if (!p) { caml_failwith("fromhex_Key256: invalid hex length"); }
     res = caml_alloc_custom(&cpp_ptr_ops,
                             sizeof(theClass*), 1, 1000);
     CPP_PTR(res) = p;

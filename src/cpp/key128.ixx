@@ -75,5 +75,5 @@ export bool bytes_Key128(CKey128*, unsigned char buffer[], int buflen);
 
 export bool tohex_Key128(CKey128*, unsigned char buffer[], int buflen);
 
-export CKey128* fromhex_Key128(std::string const &);
+export CKey128* fromhex_Key128(const char *hex);
 }
