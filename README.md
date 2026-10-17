@@ -49,6 +49,13 @@ cmake --fresh -DCMAKE_TOOLCHAIN_FILE=../support/Toolchain_Darwin_to_Windows.cmak
 ./test/cpp/utelykseer-crypto --show_progress
 ./test/cpp/utelykseer-crypto --log_level=unit_scope
 
+# contributing
+
+Contributions are welcome! Before submitting your first pull request, please review our
+[Contributor License Agreement](CLA.md) (CLA). The CLA allows us to maintain _eLyKseeR_ under a
+dual-licensing model (GPLv3 for open source use, with commercial licenses available for proprietary
+applications). It is the same for all eLyKseeR repositories. See [CONTRIBUTING.md](CONTRIBUTING.md) for how to sign.
+
 # copyright
 
 Copyright 2019-2026 by Alexander Diemand
