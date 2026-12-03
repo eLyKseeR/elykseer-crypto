@@ -38,6 +38,7 @@ module lxr_aes;
 extern "C" EXPORT
 long cpp_process_aes256(int direction, CKey128 *iv, CKey256 *k, void *buf, int blen, int dlen)
 {
+    if (!iv || !iv->ptr || !k || !k->ptr || !buf || blen < 0 || dlen < 0 || dlen > blen) return -1;
     std::unique_ptr<lxr::Aes> _aes;
     if (direction == 1)
         _aes.reset(new lxr::AesEncrypt(*(lxr::Key256*)(k->ptr), *(lxr::Key128*)(iv->ptr)));
@@ -46,7 +47,7 @@ long cpp_process_aes256(int direction, CKey128 *iv, CKey256 *k, void *buf, int b
 
     sizebounded<unsigned char, lxr::Aes::datasz> sbuffer;
     std::string cipher;
-    unsigned int tot_len = std::min(blen, dlen);
+    unsigned int tot_len = static_cast<unsigned int>(std::min(blen, dlen));
     unsigned int proc_len = 0;
     unsigned int copy_len = 0;
     unsigned int tot_proc = 0;
@@ -58,11 +59,15 @@ long cpp_process_aes256(int direction, CKey128 *iv, CKey256 *k, void *buf, int b
       memcpy((char*)sbuffer.ptr(), (char*)buf + proc_len, copy_len);
       proc_len += copy_len;
 
-      lenc = _aes->process(copy_len, sbuffer);
+      const int processed = _aes->process(static_cast<int>(copy_len), sbuffer);
+      if (processed < 0 || processed > static_cast<int>(lxr::Aes::datasz)) return -1;
+      lenc = static_cast<unsigned int>(processed);
       tot_proc += lenc;
       cipher += std::string((const char*)sbuffer.ptr(), lenc);
     }
-    lenc = _aes->finish(0, sbuffer);
+    const int finalized = _aes->finish(0, sbuffer);
+    if (finalized < 0 || finalized > static_cast<int>(lxr::Aes::datasz)) return -1;
+    lenc = static_cast<unsigned int>(finalized);
     tot_proc += lenc;
     if (lenc > 0) {
       cipher += std::string((const char*)sbuffer.ptr(), lenc); }

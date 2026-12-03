@@ -47,7 +47,7 @@ static value _cpp_process_aes256(value viv, value vk, value vn, value varr, valu
     long nread = cpp_process_aes256(crypto, iv, k, arr->_buf, blen, dlen);
     
     pair = caml_alloc_tuple(2);
-    Store_field(pair, 0, Val_long(nread));
+    Store_field(pair, 0, Val_long(nread>=0?nread:-1));
     Store_field(pair, 1, varr);
     CAMLreturn(pair);
 }

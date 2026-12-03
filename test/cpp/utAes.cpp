@@ -77,6 +77,42 @@ BOOST_AUTO_TEST_CASE( small_encrypt_then_decrypt )
   BOOST_CHECK_EQUAL(msg, msg2);
 }
 
+BOOST_AUTO_TEST_CASE( cbc_rejects_bad_padding_and_truncated_input )
+{
+  lxr::Key256 key;
+  lxr::Key256 wrong_key;
+  lxr::Key128 iv;
+  sizebounded<unsigned char, lxr::Aes::datasz> buf;
+  const std::string plaintext = "padding and truncation check";
+
+  buf.transform([&](int i, char)->char { return i < (int)plaintext.size() ? plaintext[i] : 0; });
+  lxr::AesEncrypt enc(key, iv);
+  int clen = enc.process(plaintext.size(), buf);
+  clen += enc.finish(clen, buf);
+  BOOST_REQUIRE_GT(clen, 0);
+
+  lxr::AesDecrypt wrong(wrong_key, iv);
+  int outlen = wrong.process(clen, buf);
+  BOOST_CHECK_LT(wrong.finish(outlen, buf), 0);
+
+  lxr::AesDecrypt truncated(key, iv);
+  BOOST_CHECK_GE(truncated.process(clen - 1, buf), 0);
+  BOOST_CHECK_LT(truncated.finish(0, buf), 0);
+}
+
+BOOST_AUTO_TEST_CASE( cbc_handles_unaligned_chunks_and_bounds )
+{
+  lxr::Key256 key;
+  lxr::Key128 iv;
+  sizebounded<unsigned char, lxr::Aes::datasz> buf;
+  lxr::AesEncrypt enc(key, iv);
+  BOOST_CHECK_EQUAL(enc.process(-1, buf), -1);
+  BOOST_CHECK_EQUAL(enc.process(lxr::Aes::datasz + 1, buf), -1);
+  BOOST_CHECK_EQUAL(enc.process(1, buf), 0);
+  BOOST_CHECK_EQUAL(enc.process(15, buf), 16);
+  BOOST_CHECK_LT(enc.finish(lxr::Aes::datasz, buf), 0);
+}
+
 // Test case: encrypt then decrypt a large buffer
 std::string encrypt_decrypt_test(std::string const & part, int counter)
 {

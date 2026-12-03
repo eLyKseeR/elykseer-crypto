@@ -42,7 +42,8 @@ struct Aes::pimpl {
     pimpl() {};
     ~pimpl() { if (_ctx) { EVP_CIPHER_CTX_free(_ctx); _ctx = NULL; } };
     EVP_CIPHER_CTX *_ctx {nullptr};
-    int _len {0};
+    bool _ok {false};
+    bool _finished {false};
 };
 
 Aes::~Aes()
@@ -57,98 +58,90 @@ Aes::Aes()
 {
     EVP_add_cipher(EVP_aes_256_cbc());
     _pimpl->_ctx = EVP_CIPHER_CTX_new();
-    EVP_CIPHER_CTX_init(_pimpl->_ctx);
+    
 }
 
 AesEncrypt::AesEncrypt(Key256 const & k, Key128 const & iv)
     : Aes()
 {
     if (_pimpl->_ctx) {
-        if (EVP_EncryptInit(_pimpl->_ctx, EVP_aes_256_cbc(), k.bytes(), iv.bytes()) != 1)
-        {
-            EVP_CIPHER_CTX_cleanup(_pimpl->_ctx);
-            std::clog << "failed to init encryption!" << std::endl;
-        }
+        _pimpl->_ok = EVP_EncryptInit_ex(_pimpl->_ctx, EVP_aes_256_cbc(), nullptr, k.bytes(), iv.bytes()) == 1;
     }
 }
 
 int AesEncrypt::process(int inlen, sizebounded<unsigned char, Aes::datasz> & inoutbuf)
 {
-    if (! _pimpl->_ctx) { return -1; }
+    if (!_pimpl->_ok || _pimpl->_finished || inlen < 0 || inlen > static_cast<int>(Aes::datasz)) { return -1; }
     int len = 0;
-    unsigned char tbuf[Aes::datasz];
+    unsigned char tbuf[Aes::datasz + EVP_MAX_BLOCK_LENGTH];
     CleanseOnDestruction cleanse{tbuf, sizeof(tbuf)};
     try {
         if (EVP_EncryptUpdate(_pimpl->_ctx, &tbuf[0], &len, inoutbuf.ptr(), inlen) == 1) {
+            if (len < 0 || len > static_cast<int>(Aes::datasz)) { return -1; }
             inoutbuf.transform([&len,&tbuf](const int i, const char c)->char {
               if (i < len) { return tbuf[i]; }
               else { return '\0'; }
             });
-        } else {
-          std::clog << "failed to update encryption!" << std::endl;
-        }
-    } catch (std::exception & e) {
-        std::clog << "failed to update encryption! " << e.what() << std::endl;
-    }
+        } else { return -1; }
+    } catch (...) { return -1; }
     return len;
 }
 
 int AesEncrypt::finish(int inpos, sizebounded<unsigned char, Aes::datasz> & outbuf)
 {
-    if (! _pimpl->_ctx) { return -1; }
+    if (!_pimpl->_ok || _pimpl->_finished || inpos < 0 || inpos > static_cast<int>(Aes::datasz)) { return -1; }
+    _pimpl->_finished = true;
     int len = 0;
-    unsigned char tbuf[Aes::datasz];
+    unsigned char tbuf[EVP_MAX_BLOCK_LENGTH];
     CleanseOnDestruction cleanse{tbuf, sizeof(tbuf)};
     if (EVP_EncryptFinal(_pimpl->_ctx, tbuf, &len) == 1) {
+        if (len < 0 || inpos > static_cast<int>(Aes::datasz) - len) { return -1; }
         outbuf.transform([&inpos,&len,&tbuf](const int i, const char c)->char {
             if (i >= inpos && i < len+inpos) { return tbuf[i-inpos]; }
             else { return c; }
         });
-    }
-    EVP_CIPHER_CTX_cleanup(_pimpl->_ctx);
+    } else { return -1; }
     return len;
 }
 
 AesDecrypt::AesDecrypt(Key256 const & k, Key128 const & iv)
     : Aes()
 {
-    if (_pimpl->_ctx && 
-        EVP_DecryptInit(_pimpl->_ctx, EVP_aes_256_cbc(), k.bytes(), iv.bytes()) != 1)
-    {
-        EVP_CIPHER_CTX_cleanup(_pimpl->_ctx);
+    if (_pimpl->_ctx) {
+        _pimpl->_ok = EVP_DecryptInit_ex(_pimpl->_ctx, EVP_aes_256_cbc(), nullptr, k.bytes(), iv.bytes()) == 1;
     }
 }
 
 int AesDecrypt::process(int inlen, sizebounded<unsigned char, Aes::datasz> & inoutbuf)
 {
-    if (! _pimpl->_ctx) { return -1; }
+    if (!_pimpl->_ok || _pimpl->_finished || inlen < 0 || inlen > static_cast<int>(Aes::datasz)) { return -1; }
     int len = 0;
-    unsigned char tbuf[Aes::datasz];
+    unsigned char tbuf[Aes::datasz + EVP_MAX_BLOCK_LENGTH];
     CleanseOnDestruction cleanse{tbuf, sizeof(tbuf)};
     if (EVP_DecryptUpdate(_pimpl->_ctx, &tbuf[0], &len, inoutbuf.ptr(), inlen) == 1) {
+        if (len < 0 || len > static_cast<int>(Aes::datasz)) { return -1; }
         inoutbuf.transform([&len,&tbuf](const int i, const char c)->char {
               if (i < len) { return tbuf[i]; }
               else { return '\0'; }
           });
-    } else {
-        std::clog << "failed to update decryption!" << std::endl;
-    }
+    } else { return -1; }
     return len;
 }
 
 int AesDecrypt::finish(int inpos, sizebounded<unsigned char, Aes::datasz> & outbuf)
 {
-    if (! _pimpl->_ctx) { return -1; }
+    if (!_pimpl->_ok || _pimpl->_finished || inpos < 0 || inpos > static_cast<int>(Aes::datasz)) { return -1; }
+    _pimpl->_finished = true;
     int len = 0;
-    unsigned char tbuf[Aes::datasz];
+    unsigned char tbuf[EVP_MAX_BLOCK_LENGTH];
     CleanseOnDestruction cleanse{tbuf, sizeof(tbuf)};
     if (EVP_DecryptFinal_ex(_pimpl->_ctx, tbuf, &len) == 1) {
+        if (len < 0 || inpos > static_cast<int>(Aes::datasz) - len) { return -1; }
         outbuf.transform([&inpos,&len,&tbuf](const int i, const char c)->char {
         if (i >= inpos && i < len+inpos) { return tbuf[i-inpos]; }
         else { return c; }
         });
-    }
-    EVP_CIPHER_CTX_cleanup(_pimpl->_ctx);
+    } else { return -1; }
     return len;
 }
 
