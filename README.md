@@ -38,6 +38,7 @@ Mirrors: [Github](https://github.com/eLyKseeR/elykseer-crypto) [Gitlab](https://
 | RandomList | [√](src/cpp/randlist.ixx) | [?](src/cpp/randlist_cbindings.cpp) | [?](src/csharp/RandList.cs.md) | [?](src/ml/lib/randlist.ml) | [?](src/haskell/RandList.hs.md) |
 | HMAC | [√](src/cpp/hmac.ixx) | [√](src/cpp/hmac_cbindings.cpp) | [?](src/csharp/HMAC.cs.md) | [√](src/ml/lib/hmac.ml) | [?](src/haskell/HMAC.hs.md) |
 | Base64 | [√](src/cpp/base64.ixx) | [√](src/cpp/base64_cbindings.cpp) | [?](src/csharp/Base64.cs.md) | [√](src/ml/lib/base64.ml) | [?](src/haskell/Base64.hs.md) |
+| Stream ciphers (ChaCha20,AES-256-CTR) | [√](src/cpp/stream.ixx) | [√](src/cpp/stream_cbindings.cpp) | [?](src/csharp/Stream.cs.md) | [√](src/ml/lib/stream.ml) | [?](src/haskell/Stream.hs.md) |
 
 
 # cross compilation

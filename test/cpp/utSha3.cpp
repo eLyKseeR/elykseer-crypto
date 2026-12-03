@@ -31,7 +31,7 @@ import lxr_sha3;
 import lxr_key256;
 
 #if defined(__linux__) || defined(__APPLE__) || defined(__FreeBSD__)
-const std::string shacmd = "sha3sum -a 256 ";
+const std::string shacmd = "openssl dgst -sha3-256 ";
 #else
 #error Where are we?
 #endif
@@ -58,7 +58,9 @@ BOOST_AUTO_TEST_CASE( file_checksum )
   if (pipe) {
     char buffer[128];
     fgets(buffer, 128, pipe);
-    sha3_256 = std::string(buffer, 64);
+    // OpenSSL prints "SHA3-256(path)= digest"; take the digest after "= ".
+    const char* digest = strstr(buffer, "= ");
+    if (digest) sha3_256 = std::string(digest + 2, 64);
     pclose(pipe);
   }
 #else
@@ -91,7 +93,8 @@ BOOST_AUTO_TEST_CASE( c_file_checksum )
   if (pipe) {
     char buffer[128];
     fgets(buffer, 128, pipe);
-    memcpy(sha3_256, buffer, 64);
+    const char* digest = strstr(buffer, "= ");
+    if (digest) memcpy(sha3_256, digest + 2, 64);
     pclose(pipe);
   }
 #else

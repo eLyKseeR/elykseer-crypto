@@ -7,6 +7,8 @@ set(LIB_PRIVATE_SRCS
   aes_cbindings.cpp
   aes_gcm_openssl.cpp
   aes_gcm_cbindings.cpp
+  stream_openssl.cpp
+  stream_cbindings.cpp
   global.cpp
   global_cbindings.cpp
   gpg.cpp
@@ -40,6 +42,7 @@ set(LIB_SRCS "")
 set(LIB_HDRS
   aes.ixx
   aes_gcm.ixx
+  stream.ixx
   global.ixx
   gpg.ixx
   key.ixx

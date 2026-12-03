@@ -21,6 +21,7 @@ set(TEST_PRIVATE_SRCS
       utMain.cpp
       utAes.cpp
       utAesGcm.cpp
+      utStream.cpp
       utHMAC.cpp
       utKey96.cpp
       utKey128.cpp
