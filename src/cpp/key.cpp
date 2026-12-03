@@ -48,7 +48,7 @@ int hex2int(unsigned char c) {
 unsigned char char2hex(unsigned char c) {
     if (c <= 9) {
         return c + '0';
-    } else if (c <= 16) {
+    } else if (c <= 15) {
         return c + 'a' - 10;
     } else {
         return '?';
