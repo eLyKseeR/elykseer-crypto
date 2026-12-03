@@ -11,13 +11,13 @@
 
 (maintainers "Alexander Diemand <codieplusplus@apax.net>")
 
-(license LICENSE)
+(license GPL-3.0-or-later)
 
 (documentation https://url/to/documentation)
 
 (package
  (name elykseer_crypto)
- (synopsis "eLyKseeR cryptography library")
+ (synopsis "Cryptography library for eLyKseeR")
  (description "cryptography support for eLyKseeR")
  (depends ocaml dune)
  (tags

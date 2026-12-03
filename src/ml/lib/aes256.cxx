@@ -14,9 +14,6 @@ extern "C" {
 // C++ includes
 #include <algorithm>
 
-#include "sizebounded/sizebounded.hpp"
-#include "sizebounded/sizebounded.ipp"
-
 // C binding structs for key objects (void* ptr avoids needing module types)
 extern "C" {
 struct CKey128 { void *ptr; };

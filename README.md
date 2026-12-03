@@ -27,7 +27,8 @@ Mirrors: [Github](https://github.com/eLyKseeR/elykseer-crypto) [Gitlab](https://
 
 | algo | C++ |  C  | C# | OCaml | Haskell |  
 | ---- | ---- | ---- | ---- | ---- | ---- |  
-| AES | [√](src/cpp/aes.ixx) | [√](src/cpp/aes_cbindings.cpp) | [?](src/csharp/Aes.cs.md) | [√](src/ml/lib/aes256.ml) | [?](src/haskell/Aes.hs.md) |
+| AES-256-CBC | [√](src/cpp/aes.ixx) | [√](src/cpp/aes_cbindings.cpp) | [?](src/csharp/Aes.cs.md) | [√](src/ml/lib/aes256.ml) | [?](src/haskell/Aes.hs.md) |
+| AES-256-GCM | [√](src/cpp/aes_gcm.ixx) | [√](src/cpp/aes_gcm_cbindings.cpp) | [?](src/csharp/AesGcm.cs.md) | [√](src/ml/lib/aes256gcm.ml) | [?](src/haskell/AesGcm.hs.md) |
 | MD5 | [√](src/cpp/md5.ixx) | [√](src/cpp/md5_cbindings.cpp) | [?](src/csharp/Md5.cs.md) | [√](src/ml/lib/md5.ml) | [?](src/haskell/Md5.hs.md) |
 | SHA3-256 | [√](src/cpp/sha3.ixx) | [√](src/cpp/sha3_cbindings.cpp) | [?](src/csharp/Sha3.cs.md) | [√](src/ml/lib/sha3_256.ml) | [?](src/haskell/Sha3.hs.md) |
 | KEY128 | [√](src/cpp/key128.ixx) | [√](src/cpp/key128_cbindings.cpp) | [?](src/csharp/Key128.cs.md) | [√](src/ml/lib/key128.ml) | [?](src/haskell/Key128.hs.md) |

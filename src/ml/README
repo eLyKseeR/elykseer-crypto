@@ -12,3 +12,9 @@ dune build
 
 dune install -p elykseer_crypto
 
+or, pin it with a version (from repo root):
+
+```sh
+LXR_CRYPTO_LIB=$PWD/build/src/cpp/libelykseer-crypto.a \
+  opam pin add elykseer_crypto file://$PWD/src/ml --with-version=2.2.0
+```
