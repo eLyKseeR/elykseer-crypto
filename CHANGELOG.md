@@ -4,6 +4,18 @@ All notable changes to this project are documented in this file.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project uses [Semantic Versioning](https://semver.org/).
 
+## [3.0.1] - 2026-12-04
+
+### Added
+- Stream ciphers: ChaCha20 and AES-256-CTR (#18).
+
+### Fixed
+- Key `operator!=` now correctly reports inequality when any byte differs (#20).
+- Hardened AES-CBC error handling and buffer bounds (#21).
+
+### Security
+- Zeroize keys and temporary buffers (#19).
+
 ## [3.0.0] - 2026-12-02
 
 ### Changed (API)
