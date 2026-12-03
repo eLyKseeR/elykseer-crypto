@@ -24,11 +24,13 @@ module;
 #include "openssl/conf.h"
 #include "openssl/evp.h"
 #include "openssl/err.h"
+#include "openssl/crypto.h"
 
 #include "sizebounded/sizebounded.ipp"
 
 import lxr_key128;
 import lxr_key256;
+import lxr_key;
 
 
 module lxr_aes;
@@ -75,6 +77,7 @@ int AesEncrypt::process(int inlen, sizebounded<unsigned char, Aes::datasz> & ino
     if (! _pimpl->_ctx) { return -1; }
     int len = 0;
     unsigned char tbuf[Aes::datasz];
+    CleanseOnDestruction cleanse{tbuf, sizeof(tbuf)};
     try {
         if (EVP_EncryptUpdate(_pimpl->_ctx, &tbuf[0], &len, inoutbuf.ptr(), inlen) == 1) {
             inoutbuf.transform([&len,&tbuf](const int i, const char c)->char {
@@ -95,6 +98,7 @@ int AesEncrypt::finish(int inpos, sizebounded<unsigned char, Aes::datasz> & outb
     if (! _pimpl->_ctx) { return -1; }
     int len = 0;
     unsigned char tbuf[Aes::datasz];
+    CleanseOnDestruction cleanse{tbuf, sizeof(tbuf)};
     if (EVP_EncryptFinal(_pimpl->_ctx, tbuf, &len) == 1) {
         outbuf.transform([&inpos,&len,&tbuf](const int i, const char c)->char {
             if (i >= inpos && i < len+inpos) { return tbuf[i-inpos]; }
@@ -120,6 +124,7 @@ int AesDecrypt::process(int inlen, sizebounded<unsigned char, Aes::datasz> & ino
     if (! _pimpl->_ctx) { return -1; }
     int len = 0;
     unsigned char tbuf[Aes::datasz];
+    CleanseOnDestruction cleanse{tbuf, sizeof(tbuf)};
     if (EVP_DecryptUpdate(_pimpl->_ctx, &tbuf[0], &len, inoutbuf.ptr(), inlen) == 1) {
         inoutbuf.transform([&len,&tbuf](const int i, const char c)->char {
               if (i < len) { return tbuf[i]; }
@@ -136,6 +141,7 @@ int AesDecrypt::finish(int inpos, sizebounded<unsigned char, Aes::datasz> & outb
     if (! _pimpl->_ctx) { return -1; }
     int len = 0;
     unsigned char tbuf[Aes::datasz];
+    CleanseOnDestruction cleanse{tbuf, sizeof(tbuf)};
     if (EVP_DecryptFinal_ex(_pimpl->_ctx, tbuf, &len) == 1) {
         outbuf.transform([&inpos,&len,&tbuf](const int i, const char c)->char {
         if (i >= inpos && i < len+inpos) { return tbuf[i-inpos]; }

@@ -25,6 +25,7 @@ module;
 
 #include "sizebounded/sizebounded.hpp"
 #include "sizebounded/sizebounded.ipp"
+#include <openssl/crypto.h>
 
 import lxr_key;
 
@@ -36,6 +37,7 @@ namespace lxr {
 
 struct Key160::pimpl {
     sizebounded<unsigned char, 160/8> _buffer;
+    ~pimpl() { OPENSSL_cleanse(const_cast<unsigned char*>(_buffer.ptr()), _buffer.size()); }
 };
 
 
@@ -59,7 +61,7 @@ Key160::Key160(Key160 const & o)
 
 Key160 & Key160::operator=(Key160 const & o)
 {
-    if (o._pimpl) {
+    if (this != &o && o._pimpl) {
         _pimpl.reset(new Key160::pimpl);
         _pimpl->_buffer = o._pimpl->_buffer;
     }

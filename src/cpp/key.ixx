@@ -22,12 +22,20 @@ module;
 #include <iostream>
 #include <string>
 #include <functional>
+#include <openssl/crypto.h>
 
 
 export module lxr_key;
 
 
 export namespace lxr {
+
+struct CleanseOnDestruction {
+    void *buffer;
+    std::size_t length;
+    CleanseOnDestruction(void *p, std::size_t n) : buffer(p), length(n) {}
+    ~CleanseOnDestruction() { if (buffer && length) OPENSSL_cleanse(buffer, length); }
+};
 
 class Key
 {

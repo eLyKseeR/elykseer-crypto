@@ -25,6 +25,7 @@ module;
 
 #include "sizebounded/sizebounded.hpp"
 #include "sizebounded/sizebounded.ipp"
+#include <openssl/crypto.h>
 
 
 module lxr_key256;
@@ -34,6 +35,7 @@ namespace lxr {
 
 struct Key256::pimpl {
     sizebounded<unsigned char, 256/8> _buffer;
+    ~pimpl() { OPENSSL_cleanse(const_cast<unsigned char*>(_buffer.ptr()), _buffer.size()); }
 };
 
 
@@ -57,7 +59,7 @@ Key256::Key256(Key256 const & o)
 
 Key256 & Key256::operator=(Key256 const & o)
 {
-    if (o._pimpl) {
+    if (this != &o && o._pimpl) {
         _pimpl.reset(new Key256::pimpl);
         _pimpl->_buffer = o._pimpl->_buffer;
     }

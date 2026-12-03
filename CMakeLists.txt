@@ -75,7 +75,7 @@ set(LIB_PREFIX "")
 
 # OS dependent
 IF(${CMAKE_SYSTEM_NAME} MATCHES "Darwin")
-  set(CMAKE_OSX_DEPLOYMENT_TARGET "15.0")
+  set(CMAKE_OSX_DEPLOYMENT_TARGET "26.0")
   find_program (SELECTED_AR NAMES ar PATHS /opt/homebrew/opt/binutils/bin /opt/homebrew/ NO_DEFAULT_PATH REQUIRED)
   message(STATUS "Selected: ar in " ${SELECTED_AR})
   set(LIB_PREFIX "lib")

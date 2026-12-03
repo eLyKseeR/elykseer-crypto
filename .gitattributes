@@ -1,9 +1,7 @@
-
 *.hpp.md linguist-language=C++
 *.cpp.md linguist-language=C++
-
 *.cs.md linguist-language=Csharp
 *.fs.md linguist-language=Fsharp
 *.hs.md linguist-language=Haskell
-
-
+*.gz filter=lfs diff=lfs merge=lfs -text
+*.xz filter=lfs diff=lfs merge=lfs -text
