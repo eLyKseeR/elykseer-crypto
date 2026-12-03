@@ -18,8 +18,6 @@ module;
     along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
-#if CRYPTOLIB == OPENSSL
-
 #include <iostream>
 #include <memory>
 
@@ -29,16 +27,12 @@ module;
 
 #include "sizebounded/sizebounded.ipp"
 
-#endif
-
 import lxr_key128;
 import lxr_key256;
 
 
 module lxr_aes;
 
-
-#if CRYPTOLIB == OPENSSL
 
 namespace lxr {
 
@@ -153,5 +147,3 @@ int AesDecrypt::finish(int inpos, sizebounded<unsigned char, Aes::datasz> & outb
 }
 
 } // namespace
-
-#endif

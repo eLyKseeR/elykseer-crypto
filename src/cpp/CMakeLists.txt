@@ -3,10 +3,8 @@ cmake_minimum_required(VERSION 3.30)
 
 # list of source files to be compiled
 set(LIB_PRIVATE_SRCS
-  aes_cryptopp.cpp
   aes_openssl.cpp
   aes_cbindings.cpp
-  aes_gcm_cryptopp.cpp
   aes_gcm_openssl.cpp
   aes_gcm_cbindings.cpp
   global.cpp
@@ -21,24 +19,19 @@ set(LIB_PRIVATE_SRCS
   key160_cbindings.cpp
   key256.cpp
   key256_cbindings.cpp
-  md5_cryptopp.cpp
   md5_openssl.cpp
   md5_cbindings.cpp
-  hmac_cryptopp.cpp
   hmac_openssl.cpp
   hmac_cbindings.cpp
-  base64_cryptopp.cpp
   base64_openssl.cpp
   base64_cbindings.cpp
   randlist.cpp
   random.cpp
   random_cbindings.cpp
   # sha256.cpp  # deprecated
-  # sha256_cryptopp.cpp
   # sha256_openssl.cpp
   # sha256_cbindings.cpp
   sha3.cpp
-  sha3_cryptopp.cpp
   sha3_openssl.cpp
   sha3_cbindings.cpp
   lxr-cbindings.hpp

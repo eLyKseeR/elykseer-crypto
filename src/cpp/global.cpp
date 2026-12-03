@@ -18,13 +18,9 @@ module;
     along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
-#if CRYPTOLIB == OPENSSL
-
 #include "openssl/conf.h"
 #include "openssl/evp.h"
 #include "openssl/err.h"
-
-#endif
 
 module lxr_global;
 
@@ -33,7 +29,6 @@ namespace lxr {
 
 bool Global::_initialized = false;
 
-#if CRYPTOLIB == OPENSSL
 bool Global::initialize() {
     if (! _initialized) {
         _initialized = true;
@@ -51,11 +46,4 @@ bool Global::cleanup() {
         return false;
     }
 }
-#endif
-
-#if CRYPTOLIB == CRYPTOPP
-bool Global::initialize() { return true; }
-bool Global::cleanup() { return true; }
-#endif
-
 } // namespace

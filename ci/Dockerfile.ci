@@ -7,7 +7,7 @@
 #   - nodejs (needed by actions/checkout and actions/cache;
 #     nodejs_20 is marked insecure (EOL) in nixos-25.05, 22 runs node20 actions)
 #   - the external dependencies (ext/Makefile: libgpg-error, libassuan,
-#     gpgme, cryptopp, openssl) prebuilt into /opt/elykseer/ext/Linux_<uname -m> (e.g. Linux_x86_64, Linux_aarch64)
+#     gpgme, openssl) prebuilt into /opt/elykseer/ext/Linux_<uname -m> (e.g. Linux_x86_64, Linux_aarch64)
 #
 # build with ci/build-ci-image.sh (it computes EXT_REVS and EXT_HASH)
 
@@ -60,6 +60,6 @@ RUN set -eux; \
 RUN set -eux; \
     target="$(uname -s)_$(uname -m)"; \
     nix-shell /opt/elykseer/shell.nix --run 'make -C ext'; \
-    ls "ext/$target/lib/libcrypto.a" "ext/$target/lib/libgpgme.a" "ext/$target/lib/libcryptopp.a"; \
+    ls "ext/$target/lib/libcrypto.a" "ext/$target/lib/libgpgme.a"; \
     find ext -mindepth 1 -maxdepth 1 ! -name "$target" -exec rm -rf {} +; \
     echo "${EXT_HASH}" > /opt/elykseer/ext.hash

@@ -22,6 +22,7 @@
 #endif
 
 #include <iostream>
+#include <stdexcept>
 #include <string>
 
 #include "boost/test/unit_test.hpp"
@@ -52,6 +53,28 @@ BOOST_AUTO_TEST_CASE( key_length )
     lxr::Key128 k;
     BOOST_CHECK_EQUAL(k.length(), 128);
 	BOOST_CHECK_EQUAL(k.toHex().size(), 128 / 8 * 2);
+}
+
+// Test case: strict hex parsing
+BOOST_AUTO_TEST_CASE( from_hex_strict )
+{
+    lxr::Key128 k;
+    const std::string before = k.toHex();
+    BOOST_CHECK(!k.fromHex(""));
+    BOOST_CHECK(!k.fromHex(std::string(31, 'a')));           // odd length
+    BOOST_CHECK(!k.fromHex(std::string(30, 'a')));           // too short
+    BOOST_CHECK(!k.fromHex(std::string(34, 'a')));           // too long
+    BOOST_CHECK(!k.fromHex(std::string(31, 'a') + "g"));     // non-hex char
+    const unsigned char raw[16] = {0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15};
+    BOOST_CHECK(!k.fromBytes(nullptr, 16));
+    BOOST_CHECK(!k.fromBytes(raw, 15));                      // wrong size
+    BOOST_CHECK(!k.fromBytes(raw, 17));
+    BOOST_CHECK_EQUAL(k.toHex(), before);                    // unchanged on failure
+    BOOST_CHECK(k.fromHex("0123456789ABCDEFabcdef0123456789"));
+    BOOST_CHECK_EQUAL(k.toHex(), "0123456789abcdefabcdef0123456789");
+    BOOST_CHECK(k.fromBytes(raw, 16));                       // zero bytes inside are fine
+    BOOST_CHECK_EQUAL(k.toHex(), "000102030405060708090a0b0c0d0e0f");
+    BOOST_CHECK_THROW(lxr::Key128::keyFromHex("zz"), std::invalid_argument);
 }
 
 // Test case in C: verify that key is random

@@ -18,8 +18,6 @@ module;
     along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
-#if CRYPTOLIB == OPENSSL
-
 #include <filesystem>
 #include <fstream>
 #include <iostream>
@@ -29,15 +27,11 @@ module;
 
 #include "sizebounded/sizebounded.ipp"
 
-#endif
-
 import lxr_key256;
 
 
 module lxr_sha3;
 
-
-#if CRYPTOLIB == OPENSSL
 
 namespace lxr {
 
@@ -80,7 +74,7 @@ Key256 Sha3_256::hash(const char buffer[], int length)
     EVP_DigestFinal_ex(ctx, digest, &digest_len);
 
     Key256 k(true);
-    k.fromBytes(digest);
+    k.fromBytes(digest, digest_len);
     EVP_MD_CTX_free(ctx);
     return k;
 }
@@ -117,10 +111,8 @@ Key256 Sha3_256::finish()
     EVP_DigestFinal_ex(_pimpl->ctx, digest, &digest_len);
 
     Key256 k(true);
-    k.fromBytes(digest);
+    k.fromBytes(digest, digest_len);
     return k;
 }
 
 } // namespace
-
-#endif

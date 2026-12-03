@@ -18,21 +18,15 @@ module;
     along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
-#if CRYPTOLIB == OPENSSL
-
 #include <string>
 
 #include "openssl/evp.h"
-
-#endif
 
 import lxr_key128;
 
 
 module lxr_md5;
 
-
-#if CRYPTOLIB == OPENSSL
 
 namespace lxr {
 
@@ -54,10 +48,8 @@ Key128 Md5::hash(const char buffer[], int length)
     EVP_MD_CTX_free(ctx);
 
     Key128 k(true);
-    k.fromBytes(digest);
+    k.fromBytes(digest, md5_len);
     return k;
 }
 
 } // namespace
-
-#endif

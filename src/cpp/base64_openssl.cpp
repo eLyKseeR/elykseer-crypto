@@ -24,16 +24,11 @@ module;
 #include <cassert>
 #include <iostream>
 
-#if CRYPTOLIB == OPENSSL
 #include "openssl/bio.h"
 #include "openssl/evp.h"
-#endif
-
 
 module lxr_base64;
 
-
-# if CRYPTOLIB == OPENSSL
 
 namespace lxr {
 
@@ -93,5 +88,3 @@ std::string Base64::decode(std::string_view const & m)
 }
 
 } // namespace
-
-# endif

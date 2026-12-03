@@ -42,8 +42,8 @@ class Key256 : public Key
         virtual int length() const override { return 256; };
         virtual bool operator==(Key256 const &) const final;
         virtual bool operator!=(Key256 const &) const final;
-        virtual void fromHex(std::string const &) override;
-        virtual void fromBytes(unsigned char const*) override;
+        virtual bool fromHex(std::string const &) override;
+        virtual bool fromBytes(unsigned char const*, size_t) override;
     protected:
         virtual void map(std::function<void(const int, const unsigned char)>) const override;
         void zip(Key256 const &, std::function<void(const unsigned char, const unsigned char)>) const;

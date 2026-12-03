@@ -37,8 +37,8 @@ class Key
         virtual std::string toHex() const;
     protected:
         Key() = default;
-        virtual void fromHex(std::string const &);
-        virtual void fromBytes(unsigned char const*);
+        virtual bool fromHex(std::string const &);
+        virtual bool fromBytes(unsigned char const*, size_t);
         virtual void randomize() final;
         virtual void map(std::function<void(const int, const unsigned char)>) const = 0;
         virtual void transform(std::function<unsigned char(const int, const unsigned char)>) = 0;

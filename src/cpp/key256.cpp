@@ -20,6 +20,7 @@ module;
 
 #include <cstddef>
 #include <memory>
+#include <stdexcept>
 #include <string>
 
 #include "sizebounded/sizebounded.hpp"
@@ -66,7 +67,7 @@ Key256 & Key256::operator=(Key256 const & o)
 Key256 Key256::keyFromHex(std::string const &s)
 {
     Key256 key{true};
-    key.fromHex(s);
+    if (!key.fromHex(s)) { throw std::invalid_argument("invalid hex key"); }
     return std::move(key);
 }
 
@@ -95,16 +96,16 @@ void Key256::transform(std::function<unsigned char(const int, const unsigned cha
     _pimpl->_buffer.transform(f);
 }
 
-void Key256::fromHex(std::string const &h)
+bool Key256::fromHex(std::string const &h)
 {
-    _pimpl.reset(new Key256::pimpl);
-    Key::fromHex(h);
+    return Key::fromHex(h);
 }
 
-void Key256::fromBytes(unsigned char const *h)
+bool Key256::fromBytes(unsigned char const *h, size_t n)
 {
+    if (!h || n != static_cast<size_t>(length() / 8)) { return false; }
     _pimpl.reset(new Key256::pimpl);
-    Key::fromBytes(h);
+    return Key::fromBytes(h, n);
 }
 
 bool Key256::operator==(Key256 const & other) const

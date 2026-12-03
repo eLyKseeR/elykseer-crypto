@@ -21,12 +21,8 @@ module;
 #include <filesystem>
 #include <fstream>
 
-#if CRYPTOLIB == OPENSSL
-
 #include "openssl/evp.h"
 #include "openssl/sha.h"
-
-#endif
 
 #include "sizebounded/sizebounded.ipp"
 
@@ -35,8 +31,6 @@ import lxr_key256;
 
 module lxr_sha256;
 
-
-#if CRYPTOLIB == OPENSSL
 
 namespace lxr {
 
@@ -70,7 +64,7 @@ Key256 Sha256::hash(const char buffer[], int length)
     EVP_DigestFinal_ex(ctx, digest, nullptr);
 
     Key256 k(true);
-    k.fromBytes(digest);
+    k.fromBytes(digest, sizeof(digest));
     EVP_MD_CTX_free(ctx);
     return k;
 }
@@ -84,7 +78,7 @@ Key256 Sha256::hash(std::filesystem::path const & fpath)
         infile.read((char*)buf.ptr(), Sha256::datasz);
         sha256.process(infile.gcount(), buf);
     }
-    k.fromBytes(digest);
+    k.fromBytes(digest, sizeof(digest));
     return sha256.finish();
 }
 
@@ -102,11 +96,9 @@ Key256 Sha256::finish()
     unsigned char digest[SHA256_DIGEST_LENGTH];
     EVP_DigestFinal_ex(_pimpl->ctx, digest, nullptr);
     Key256 k(true);
-    k.fromBytes(digest);
+    k.fromBytes(digest, sizeof(digest));
     EVP_MD_CTX_free(_pimpl->ctx);
     return k;
 }
 
 } // namespace
-
-#endif

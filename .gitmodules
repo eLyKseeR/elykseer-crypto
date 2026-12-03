@@ -1,6 +1,3 @@
-[submodule "ext/cryptopp"]
-	path = ext/cryptopp
-	url = https://github.com/weidai11/cryptopp.git
 [submodule "ext/sizebounded"]
 	path = ext/sizebounded
 	url = https://github.com/CodiePP/sizebounded.git

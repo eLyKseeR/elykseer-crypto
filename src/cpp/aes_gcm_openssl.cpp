@@ -18,16 +18,12 @@ module;
     along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
-#if CRYPTOLIB == OPENSSL
-
 #include <cstring>
 #include <memory>
 
 #include "openssl/evp.h"
 
 #include "sizebounded/sizebounded.ipp"
-
-#endif
 
 import lxr_aes;
 import lxr_key96;
@@ -36,8 +32,6 @@ import lxr_key256;
 
 module lxr_aes_gcm;
 
-
-#if CRYPTOLIB == OPENSSL
 
 namespace lxr {
 
@@ -155,5 +149,3 @@ int AesGcmDecrypt::finish(int inpos, sizebounded<unsigned char, AesGcm::datasz> 
 }
 
 } // namespace
-
-#endif

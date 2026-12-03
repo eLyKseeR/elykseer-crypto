@@ -25,13 +25,11 @@ module;
 #include <cassert>
 #include <stdexcept>
 
-#if CRYPTOLIB == OPENSSL
 #include "openssl/evp.h"
 #include "openssl/core_names.h"
 #include <openssl/err.h>
 #include <openssl/md5.h>
 #include <openssl/sha.h>
-#endif
 
 import lxr_key128;
 import lxr_key160;
@@ -40,8 +38,6 @@ import lxr_key256;
 
 module lxr_hmac;
 
-
-#if CRYPTOLIB == OPENSSL
 
 namespace lxr {
 
@@ -130,7 +126,7 @@ public:
             throw std::runtime_error("Failed to compute HMAC");
         }
         KeyClass reskey{true};
-        reskey.fromBytes(digest);
+        reskey.fromBytes(digest, digest_out);
         return reskey;
     }
 };
@@ -178,5 +174,3 @@ Key160 HMAC::hmac_sha1(const char k[], int klen, const char *buffer, int blen)
 }
 
 } // namespace
-
-#endif

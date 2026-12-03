@@ -71,7 +71,7 @@ extern "C" EXPORT
 CKey160* fromhex_Key160(const char * hex)
 { if (!hex || strlen(hex) != 160 * 2 / 8) { return nullptr; }
   auto k = new lxr::Key160(true);
-  k->fromHex(std::string(hex));
+  if (!k->fromHex(std::string(hex))) { delete k; return nullptr; }
   CKey160 * r = new CKey160;
   r->ptr = k;
   return r;

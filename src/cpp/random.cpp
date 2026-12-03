@@ -25,14 +25,7 @@ module;
 #include <stdexcept>
 #include <stdint.h>
 
-#if CRYPTOLIB == OPENSSL
 #include "openssl/rand.h"
-#endif
-
-#if CRYPTOLIB == CRYPTOPP
-#include "cryptopp/osrng.h"
-#endif
-
 
 module lxr_random;
 
@@ -42,7 +35,6 @@ namespace lxr {
 
 void Random::fill(unsigned char *buf, std::size_t len)
 {
-#if CRYPTOLIB == OPENSSL
     while (len > 0) {
         const int n = len > (std::size_t)std::numeric_limits<int>::max()
                     ? std::numeric_limits<int>::max() : (int)len;
@@ -51,11 +43,6 @@ void Random::fill(unsigned char *buf, std::size_t len)
         }
         buf += n; len -= n;
     }
-#elif CRYPTOLIB == CRYPTOPP
-    CryptoPP::OS_GenerateRandomBlock(false, buf, len);
-#else
-#error "no crypto library selected for random number generation"
-#endif
 }
 
 // UniformRandomBitGenerator on top of the system CSPRNG

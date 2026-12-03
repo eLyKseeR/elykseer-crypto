@@ -20,6 +20,7 @@ module;
 
 #include <cstddef>
 #include <memory>
+#include <stdexcept>
 #include <string>
 
 #include "sizebounded/sizebounded.hpp"
@@ -68,7 +69,7 @@ Key128 & Key128::operator=(Key128 const & o)
 Key128 Key128::keyFromHex(std::string const &s)
 {
     Key128 key{true};
-    key.fromHex(s);
+    if (!key.fromHex(s)) { throw std::invalid_argument("invalid hex key"); }
     return std::move(key);
 }
 
@@ -97,16 +98,16 @@ void Key128::transform(std::function<unsigned char(const int, const unsigned cha
     _pimpl->_buffer.transform(f);
 }
 
-void Key128::fromHex(std::string const &h)
+bool Key128::fromHex(std::string const &h)
 {
-    _pimpl.reset(new Key128::pimpl);
-    Key::fromHex(h);
+    return Key::fromHex(h);
 }
 
-void Key128::fromBytes(unsigned char const *h)
+bool Key128::fromBytes(unsigned char const *h, size_t n)
 {
+    if (!h || n != static_cast<size_t>(length() / 8)) { return false; }
     _pimpl.reset(new Key128::pimpl);
-    Key::fromBytes(h);
+    return Key::fromBytes(h, n);
 }
 
 bool Key128::operator==(Key128 const & other) const

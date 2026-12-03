@@ -25,6 +25,7 @@ module;
 #include <stdlib.h>
 #include <string>
 #include <cstring>
+#include <cctype>
 
 import lxr_random;
 
@@ -79,29 +80,33 @@ std::string Key::toHex() const
     return std::string(buf, alen);
 }
 
-void Key::fromHex(std::string const &k)
+bool Key::fromHex(std::string const &k)
 {
-    transform([this,&k](const int i, const unsigned char c) -> unsigned char {
-        if (i < length() * 2 / 8) {
-            unsigned char c1 = k[i*2];
-            unsigned char c2 = k[i*2+1];
-            return (hex2int(c1)<<4 | hex2int(c2));
-        } else {
-            return 0;
+    // strict: exact length and only hex digits; on failure the key is left unchanged
+    unsigned char buf[512/8] = {0};
+    const size_t len_bytes = length() / 8;
+    if (len_bytes > sizeof(buf) || k.length() != len_bytes * 2) { return false; }
+    for (size_t i = 0; i < len_bytes; ++i) {
+        const int hi = hex2int(std::tolower(static_cast<unsigned char>(k[i*2])));
+        const int lo = hex2int(std::tolower(static_cast<unsigned char>(k[i*2+1])));
+        if (hi < 0 || lo < 0) {
+            memset(buf, 0, sizeof(buf));
+            return false;
         }
-    });
+        buf[i] = static_cast<unsigned char>((hi << 4) | lo);
+    }
+    const bool ok = fromBytes(buf, len_bytes);
+    memset(buf, 0, sizeof(buf));
+    return ok;
 }
 
-void Key::fromBytes(unsigned char const *buf)
+bool Key::fromBytes(unsigned char const *buf, size_t n)
 {
-    transform([this,&buf](const int i, const unsigned char _c) -> unsigned char {
-        if (i < length() / 8) {
-            unsigned char c = buf[i];
-            return buf[i];
-        } else {
-            return 0;
-        }
-    });
+    // n is the size of buf in bytes and must match the key size exactly
+    if (!buf || length() <= 0 || length() % 8 != 0 || n != static_cast<size_t>(length() / 8)) { return false; }
+    // transform visits exactly length()/8 bytes, which equals n
+    transform([buf](const int i, const unsigned char) -> unsigned char { return buf[i]; });
+    return true;
 }
 
 void Key::randomize()
@@ -110,8 +115,9 @@ void Key::randomize()
     unsigned char buf[512/8]; // max alloc: 512 bit keys
     assert(len <= (int)sizeof(buf));
     Random::fill(buf, len);
-    fromBytes(buf);
+    const bool ok = fromBytes(buf, len);
     memset(buf, 0, sizeof(buf));
+    assert(ok); (void)ok;
 }
 
 std::ostream & operator<<(std::ostream & os, Key const & k)

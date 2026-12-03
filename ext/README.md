@@ -3,7 +3,6 @@ External Dependencies
 
 the content of the 'ext/' directory:
 
-  cryptopp
   sizebounded/
 
 
@@ -14,24 +13,6 @@ license: BSD3
 
 https://github.com/CodiePP/sizebounded.git
 
-
-Crypto++
-========
-
-license: Boost Software License 1.0
-
-https://github.com/weidai11/cryptopp.git
-
-on OSX build with env. var. set:
-
-> export USER_CXXFLAGS="-mmacosx-version-min=10.12"
-> ./cryptest.sh fast
-
-
-make install
-
-on Darwin:
-PREFIX="../darwin" make install
 
 GPGme
 =====

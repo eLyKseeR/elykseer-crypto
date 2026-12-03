@@ -63,7 +63,7 @@ jobs:
     - name: Configure CMake
       shell: bash
       working-directory: ${{github.workspace}}/build
-      run: cmake --fresh -GNinja -DUSE_OPENSSL=ON -DCMAKE_BUILD_TYPE=$BUILD_TYPE ..
+      run: cmake --fresh -GNinja -DCMAKE_BUILD_TYPE=$BUILD_TYPE ..
 
     - name: Build
       working-directory: ${{github.workspace}}/build
@@ -77,14 +77,6 @@ jobs:
       # See https://cmake.org/cmake/help/latest/manual/ctest.1.html for more detail
       #run: ctest -C $BUILD_TYPE
       run: ./test/cpp/utelykseer-crypto --report_level=detailed
-
-    - name: Build and test with Crypto++
-      shell: bash
-      working-directory: ${{github.workspace}}/build
-      run: |
-        cmake --fresh -GNinja -DUSE_OPENSSL=OFF -DUSE_CRYPTOPP=ON -DCMAKE_BUILD_TYPE=$BUILD_TYPE ..
-        cmake --build . --config $BUILD_TYPE
-        ./test/cpp/utelykseer-crypto --report_level=detailed
 
     - name: Packaging
       shell: bash

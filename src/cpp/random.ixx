@@ -28,7 +28,7 @@ export module lxr_random;
 
 export namespace lxr {
 
-// random numbers drawn from the system CSPRNG (OpenSSL RAND_bytes or Crypto++ OS RNG)
+// random numbers drawn from the system CSPRNG (OpenSSL RAND_bytes)
 class Random
 {
     public:

@@ -69,7 +69,7 @@ check_ranlib:
 	@[ -n "$(RANLIB)" ] && type $(RANLIB) 2> /dev/null
 
 
-make_exts: makedirs make_libgpg_error make_libassuan make_gpgme make_cryptopp make_openssl
+make_exts: makedirs make_libgpg_error make_libassuan make_gpgme make_openssl
 	echo "all done."
 
 fset_libgpg_error := $(TARGETDIR)/include/gpg-error.h $(TARGETDIR)/lib/libgpg-error.a
@@ -101,16 +101,6 @@ $(fset_gpgme):
 	./configure --enable-static --disable-shared --disable-gpgsm-test --disable-g13-test --disable-gpg-test --disable-gpgconf-test --disable-doc --with-pic --with-libassuan-prefix=${TARGETDIR} --with-libgpg-error-prefix=${TARGETDIR} --prefix=${TARGETDIR} ${HOST_SELECTOR}; \
 	$(MAKE); \
 	$(MAKE) install
-
-fset_cryptopp:= $(TARGETDIR)/include/cryptopp/config.h $(TARGETDIR)/lib/libcryptopp.a
-make_cryptopp: $(fset_cryptopp)
-$(fset_cryptopp):
-	echo "making cryptopp"
-	cd ./cryptopp; \
-	$(MAKE) -f GNUmakefile clean; \
-	$(MAKE) -f GNUmakefile -j2; \
-	export PREFIX=${TARGETDIR}; \
-	$(MAKE) -f GNUmakefile install
 
 fset_openssl:= $(TARGETDIR)/include/openssl/opensslconf.h $(TARGETDIR)/lib/libcrypto.a $(TARGETDIR)/lib/libssl.a
 make_openssl: $(fset_openssl)
