@@ -91,6 +91,17 @@ BOOST_AUTO_TEST_CASE( test_sha256_hmac )
 	BOOST_CHECK_EQUAL(sha256.toHex(), "88cd2108b5347d973cf39cdf9053d7dd42704876d8c9a9bd8e2d168259d3ddf7");
 }
 
+// Test case: compare message SHA3-256 digest to known one
+// OpenSSL test vector: echo -n "what do ya want for nothing?" | openssl dgst -hmac "Jefe" -sha3-256 -
+BOOST_AUTO_TEST_CASE( test_sha3_256_hmac )
+{
+    const char *key = "Jefe";
+    const int klen = 4;
+    std::string msg = "what do ya want for nothing?";
+	auto sha3_256 = lxr::HMAC::hmac_sha3_256(key, klen, msg);
+	BOOST_CHECK_EQUAL(sha3_256.toHex(), "c7d4072e788877ae3596bbb0da73b887c9171f93095b294ae857fbe2645e1ba5");
+}
+
 // Test case: compare message SHA1 digest to known one
 
 // example from AWS documentation: https://docs.aws.amazon.com/AmazonS3/latest/userguide/RESTAuthentication.html

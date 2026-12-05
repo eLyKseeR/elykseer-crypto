@@ -99,7 +99,8 @@ class HMACbase {
 enum class Hash {
     MD5,
     SHA1,
-    SHA256
+    SHA256,
+    SHA3_256
 };
 
 template<Hash HashClass, typename KeyClass>
@@ -141,6 +142,9 @@ template<> const size_t HashHMAC<Hash::SHA1, Key160>::DIGEST_SIZE = SHA_DIGEST_L
 template<> const char* HashHMAC<Hash::SHA256, Key256>::DIGEST_NAME = "sha256";
 template<> const size_t HashHMAC<Hash::SHA256, Key256>::DIGEST_SIZE = SHA256_DIGEST_LENGTH;
 
+template<> const char* HashHMAC<Hash::SHA3_256, Key256>::DIGEST_NAME = "sha3-256";
+template<> const size_t HashHMAC<Hash::SHA3_256, Key256>::DIGEST_SIZE = SHA256_DIGEST_LENGTH; // SHA3-256 produces 32 bytes
+
 
 Key128 HMAC::hmac_md5(const char k[], int klen, std::string const & msg)
 {
@@ -171,6 +175,16 @@ Key160 HMAC::hmac_sha1(const char k[], int klen, std::string const & msg)
 Key160 HMAC::hmac_sha1(const char k[], int klen, const char *buffer, int blen)
 {
     return HashHMAC<Hash::SHA1, Key160>::compute((const unsigned char*)k, klen, (const unsigned char*)buffer, blen);
+}
+
+Key256 HMAC::hmac_sha3_256(const char k[], int klen, std::string const & msg)
+{
+    return HashHMAC<Hash::SHA3_256, Key256>::compute((const unsigned char*)k, klen, (const unsigned char*)msg.c_str(), msg.size());
+}
+
+Key256 HMAC::hmac_sha3_256(const char k[], int klen, const char *buffer, int blen)
+{
+    return HashHMAC<Hash::SHA3_256, Key256>::compute((const unsigned char*)k, klen, (const unsigned char*)buffer, blen);
 }
 
 } // namespace

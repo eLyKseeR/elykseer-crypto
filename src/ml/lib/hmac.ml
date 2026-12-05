@@ -6,6 +6,11 @@ module type HmacBase = sig
   val buffer : string -> b -> string
 end
 
+module Sha3_256 : HmacBase = struct
+external string : string -> string -> string = "cpp_string_hmac_sha3_256"
+external buffer : string -> b -> string = "cpp_buffer_hmac_sha3_256"
+end
+
 module Sha256 : HmacBase = struct
 external string : string -> string -> string = "cpp_string_hmac_sha256"
 external buffer : string -> b -> string = "cpp_buffer_hmac_sha256"

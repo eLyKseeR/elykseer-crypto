@@ -43,6 +43,8 @@ class HMAC
         static Key256 hmac_sha256(const char k[], int klen, const char *m, int mlen);
         static Key160 hmac_sha1(const char k[], int klen, std::string const & m);
         static Key160 hmac_sha1(const char k[], int klen, const char *m, int mlen);
+        static Key256 hmac_sha3_256(const char k[], int klen, std::string const & m);
+        static Key256 hmac_sha3_256(const char k[], int klen, const char *m, int mlen);
     protected:
         HMAC() {}
     private:
@@ -60,4 +62,6 @@ export CKey128* hmac_Md5(int klen, const char k[], int mlen, const char *m);
 
 export CKey256* hmac_Sha256(int klen, const char k[], int mlen, const char *m);
 export CKey160* hmac_Sha1(int klen, const char k[], int mlen, const char *m);
+
+export CKey256* hmac_Sha3_256(int klen, const char k[], int mlen, const char *m);
 }

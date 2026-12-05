@@ -7,6 +7,8 @@ extern "C" {
 #include <sys/errno.h>
 } //extern C
 
+static constexpr unsigned int aesgcm_tagsz { 16 };
+
 // C binding structs for key objects (void* ptr avoids needing module types)
 extern "C" {
 struct CKey96 { void *ptr; };
@@ -46,7 +48,7 @@ static value _cpp_process_aes256_gcm(value vnonce, value vk, value vaad, value v
     if ((unsigned long)blen > arr->_len) {
         return Val_int(-1);  // buffer too small for declared size
     }
-    if (dlen > blen + AesGcm::tagsz) {
+    if (dlen > blen + aesgcm_tagsz) {
         return Val_int(-1);  // output too large for input plus tag
     }
     if ((unsigned long)dlen > INT_MAX) {

@@ -55,3 +55,11 @@ CKey160* hmac_Sha1(int klen, const char k[], int mlen, const char * m)
     CKey160 * r = new CKey160; r->ptr = new lxr::Key160(h);
     return r;
 }
+
+extern "C" EXPORT
+CKey256* hmac_Sha3_256(int klen, const char k[], int mlen, const char * m)
+{
+    auto h = lxr::HMAC::hmac_sha3_256(k, klen, m, mlen);
+    CKey256 * r = new CKey256; r->ptr = new lxr::Key256(h);
+    return r;
+}
