@@ -84,8 +84,8 @@ bool Key::fromHex(std::string const &k)
 {
     // strict: exact length and only hex digits; on failure the key is left unchanged
     unsigned char buf[512/8] = {0};
-    const size_t len_bytes = length() / 8;
-    if (len_bytes > sizeof(buf) || k.length() != len_bytes * 2) { return false; }
+    if (k.length() / 2 > sizeof(buf) || k.length() % 2 != 0 || k.length() != length() / 4) { return false; }
+    const size_t len_bytes = k.length() / 2;
     for (size_t i = 0; i < len_bytes; ++i) {
         const int hi = hex2int(std::tolower(static_cast<unsigned char>(k[i*2])));
         const int lo = hex2int(std::tolower(static_cast<unsigned char>(k[i*2+1])));

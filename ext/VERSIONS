@@ -1,0 +1,9 @@
+# eLyKseeR Submodule Versions
+# Record upstream tags for dependency tracking and security updates.
+# Format: submodule:path upstream-tag commit-hash
+
+ext/gpgme gpgme-2.3.1 c7cbb9a4bf254a9bfcc51c90baeea7cc19349445
+ext/libassuan libassuan-3.0.2 0f84595a4bc706d3afb969d59618244c7db3b59f
+ext/libgpg-error gpgrt-1.61 687c9da4bf254a9bfcc51c90baeea7cc19349445
+ext/openssl.git openssl-3.5.10 938b2b47eb2a7c2d12fd0f23aa14b560249883ca
+ext/sizebounded main 68ffba2b482fdb22d63929b719c75be5805370d2

@@ -23,6 +23,9 @@ module;
 #include <memory>
 #include <string>
 
+// Zeroize sensitive buffers to reduce memory exposure time
+#include <openssl/crypto.h>
+
 #include "lxr-cbindings.hpp"
 
 #include "sizebounded/sizebounded.hpp"
@@ -52,12 +55,12 @@ long cpp_process_aes256_gcm(int direction, CKey96 *nonce, CKey256 *k, const void
         else
             _aes.reset(new lxr::AesGcmDecrypt(*(lxr::Key256*)(k->ptr), *(lxr::Key96*)(nonce->ptr)));
 
-        if (!_aes->aad((const unsigned char*)aad, aadlen)) { if (!enc) memset(buf, 0, blen); return -1; }
+        if (!_aes->aad((const unsigned char*)aad, aadlen)) { if (!enc) OPENSSL_cleanse(buf, blen); return -1; }
 
         const unsigned int tot_len = enc ? dlen : dlen - lxr::AesGcm::tagsz;
         if (!enc) {
             if (!static_cast<lxr::AesGcmDecrypt*>(_aes.get())->tag((const unsigned char*)buf + tot_len)) {
-                memset(buf, 0, blen);
+                OPENSSL_cleanse(buf, blen);
                 return -1;
             }
         }
@@ -70,7 +73,7 @@ long cpp_process_aes256_gcm(int direction, CKey96 *nonce, CKey256 *k, const void
 
         while (ok && proc_len < tot_len) {
             const unsigned int copy_len = std::min(lxr::AesGcm::datasz, tot_len - proc_len);
-            memset((char*)sbuffer.ptr(), 0, lxr::AesGcm::datasz);
+            OPENSSL_cleanse((void*)sbuffer.ptr(), lxr::AesGcm::datasz);
             memcpy((char*)sbuffer.ptr(), (const char*)buf + proc_len, copy_len);
             proc_len += copy_len;
 
@@ -85,13 +88,13 @@ long cpp_process_aes256_gcm(int direction, CKey96 *nonce, CKey256 *k, const void
             if (ok) { out.append((const char*)tag, sizeof(tag)); }
         }
         if (!ok || out.size() > (size_t)blen) {
-            if (!enc) { memset(buf, 0, blen); }
+            if (!enc) { OPENSSL_cleanse(buf, blen); }
             return -1;
         }
         memcpy(buf, out.data(), out.size());
         return out.size();
     } catch (...) {
-        if (direction != 1 && buf && blen > 0) { memset(buf, 0, blen); }
+        if (direction != 1 && buf && blen > 0) { OPENSSL_cleanse(buf, blen); }
         return -1;
     }
 }

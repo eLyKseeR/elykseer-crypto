@@ -38,9 +38,24 @@ static value _cpp_process_aes256_gcm(value vnonce, value vk, value vaad, value v
     long dlen = Long_val(vdlen);
     struct _cpp_cstdio_buffer *arr = CPP_CSTDIO_BUFFER(varr);
 
+    // SEC-2: Bounds checks before calling cpp_process_aes256_gcm
+    // Reject negative lengths (overflowed longs or invalid input). Zero is allowed.
+    if (blen < 0 || dlen < 0) {
+        return Val_int(-1);  // reject negative and any overflowed values
+    }
+    if ((unsigned long)blen > arr->_len) {
+        return Val_int(-1);  // buffer too small for declared size
+    }
+    if (dlen > blen + AesGcm::tagsz) {
+        return Val_int(-1);  // output too large for input plus tag
+    }
+    if ((unsigned long)dlen > INT_MAX) {
+        return Val_int(-1);  // prevent truncation on cast to int
+    }
+
     long nread = cpp_process_aes256_gcm(crypto, nonce, k,
                                         String_val(vaad), (int)caml_string_length(vaad),
-                                        arr->_buf, (int)blen, (int)dlen);
+                                        arr->_buf, blen, dlen);
 
     pair = caml_alloc_tuple(2);
     Store_field(pair, 0, Val_long(nread));

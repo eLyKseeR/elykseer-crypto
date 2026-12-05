@@ -33,7 +33,7 @@ option(RUN_ADDRESS_SANITIZER "using Clang you can turn on address sanitizer in D
 
 IF(CMAKE_BUILD_TYPE STREQUAL "Debug")
   add_definitions( -DDEBUG )
-  set(CMAKE_EXPORT_COMPILE_COMMANDS 1)
+  set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 ELSE()
   add_definitions( -UDEBUG )
 ENDIF()

@@ -49,6 +49,34 @@ jobs:
           else
             git submodule update --init
           fi
+      - name: verify submodule versions in CI
+        run: |
+          echo "🔍 Verifying submodule versions against ext/VERSIONS..."
+          if [ ! -f ext/VERSIONS ]; then
+            echo "❌ ERROR: ext/VERSIONS file missing!"
+            exit 1
+          fi
+          # Get actual commit hashes from git (use cut instead of awk for portability)
+          if [ "${{ steps.prebuilt.outputs.hit }}" = "true" ]; then
+            repos="ext/sizebounded"
+          else
+            repos=
+          fi
+          ACTUAL_HASHES=$(git submodule status "$repos" | cut -d' ' -f2,3)
+          echo ${ACTUAL_HASHES}
+          # Extract expected hashes from VERSIONS and compare
+          while IFS=' ' read -r mhash mpath; do
+            version_hash=$(cat ext/VERSIONS | grep "$mpath" | cut -d' ' -f3)
+            if [ -n "${version_hash}" -a "$mhash" != "$version_hash" ]; then
+              echo "❌ ERROR: $mpath version mismatch"
+              echo "   Expected: $version_hash"
+              echo "   Actual:   $mhash"
+              exit 1
+            else
+              echo "✓ $mpath @ $version_hash"
+            fi
+          done <<< ${ACTUAL_HASHES} 
+          echo "✅ All submodule versions in ext/VERSIONS are valid."
       - name: cache dependencies
         if: steps.prebuilt.outputs.hit != 'true'
         uses: https://code.sbclab.net/actions/forgejo_cache@v4
