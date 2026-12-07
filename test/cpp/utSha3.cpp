@@ -72,39 +72,39 @@ BOOST_AUTO_TEST_CASE( file_checksum )
 // Test case in C: compare message digest to known one
 BOOST_AUTO_TEST_CASE( c_message_digest )
 {
-	const char* msg = "the cleartext message, I am.";
-	const std::string sha3_256 = "975069d1d1eefe92b2c1e81983df7cc503635614e81190c70364fe32e5683df3";
-  CKey256 * k = hash_Sha3_256(std::strlen(msg), msg);
-	unsigned char buf[64];
-  BOOST_CHECK(tohex_Key256(k, buf, 64));
-  std::string h{(const char*)buf, 64};
-	BOOST_CHECK_EQUAL(h, sha3_256);
+    const char* msg = "the cleartext message, I am.";
+    const std::string sha3_256 = "975069d1d1eefe92b2c1e81983df7cc503635614e81190c70364fe32e5683df3";
+    std::unique_ptr<CKey256, decltype(&release_Key256)> k{hash_Sha3_256(std::strlen(msg), msg), &release_Key256};
+    unsigned char buf[64];
+    BOOST_CHECK(tohex_Key256(k.get(), buf, 64));
+    std::string h{(const char*)buf, 64};
+    BOOST_CHECK_EQUAL(h, sha3_256);
 }
 
 // Test case in C: compute checksum over file
 BOOST_AUTO_TEST_CASE( c_file_checksum )
 {
-  const char* fp = "/bin/sh";
-  char sha3_256[65]; sha3_256[64]=0;
+    const char* fp = "/bin/sh";
+    char sha3_256[65]; sha3_256[64]=0;
 
-#if defined(__linux__) || defined(__APPLE__) || defined(__FreeBSD__)
-  std::string cmd = shacmd; cmd += fp;
-  FILE* pipe = popen(cmd.c_str(), "r");
-  if (pipe) {
-    char buffer[128];
-    fgets(buffer, 128, pipe);
-    const char* digest = strstr(buffer, "= ");
-    if (digest) memcpy(sha3_256, digest + 2, 64);
-    pclose(pipe);
-  }
-#else
-#error Where are we?
-#endif
-  CKey256 * k = filehash_Sha3_256(fp);
-	unsigned char buf[64];
-  BOOST_CHECK(tohex_Key256(k, buf, 64));
-  std::string h{(const char*)buf, 64};
-  BOOST_CHECK_EQUAL(h, sha3_256);
+    #if defined(__linux__) || defined(__APPLE__) || defined(__FreeBSD__)
+    std::string cmd = shacmd; cmd += fp;
+    FILE* pipe = popen(cmd.c_str(), "r");
+    if (pipe) {
+        char buffer[128];
+        fgets(buffer, 128, pipe);
+        const char* digest = strstr(buffer, "= ");
+        if (digest) memcpy(sha3_256, digest + 2, 64);
+        pclose(pipe);
+    }
+    #else
+    #error Where are we?
+    #endif
+    std::unique_ptr<CKey256, decltype(&release_Key256)> k{filehash_Sha3_256(fp), &release_Key256};
+    unsigned char buf[64];
+    BOOST_CHECK(tohex_Key256(k.get(), buf, 64));
+    std::string h{(const char*)buf, 64};
+    BOOST_CHECK_EQUAL(h, sha3_256);
 }
 
 BOOST_AUTO_TEST_SUITE_END()

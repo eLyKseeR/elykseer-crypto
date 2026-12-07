@@ -17,12 +17,15 @@ extern "C" {
 
 extern "C" {
 class CKey128;
+void release_Key128(CKey128*);
 int len_Key128(CKey128*);
 bool tohex_Key128(CKey128*, unsigned char buffer[], int buflen);
 struct CKey160;
+void release_Key160(CKey160*);
 int len_Key160(CKey160*);
 bool tohex_Key160(CKey160*, unsigned char buffer[], int buflen);
 class CKey256;
+void release_Key256(CKey256*);
 int len_Key256(CKey256*);
 bool tohex_Key256(CKey256*, unsigned char buffer[], int buflen);
 // import lxr_hmac;
@@ -55,11 +58,10 @@ value cpp_string_hmac_sha3_256(value vk, value vm)
     auto k = hmac_Sha3_256(klen, key, mlen, m);
     const int len = len_Key256(k) * 2 / 8;
     value hex = caml_alloc_string(len);
-    if (tohex_Key256(k, (unsigned char *)String_val(hex), len)) {
-        CAMLreturn(hex);
-    } else {
-        caml_failwith("failure in C code: tohex_Key256");
-    }
+    const bool ok = tohex_Key256(k, (unsigned char *)String_val(hex), len);
+    release_Key256(k);
+    if (!ok)  caml_failwith("failure in C code: tohex_Key256");
+    CAMLreturn(hex);
 }
 } // extern C
 
@@ -73,14 +75,13 @@ value cpp_buffer_hmac_sha3_256(value vk, value vb)
     const char *key = String_val(vk);
     const int klen = caml_string_length(vk);
     struct _cpp_cstdio_buffer *b = CPP_CSTDIO_BUFFER(vb);
-    auto k = hmac_Sha256(klen, key, b->_len, b->_buf);
+    auto k = hmac_Sha3_256(klen, key, b->_len, b->_buf);
     const int len = len_Key256(k) * 2 / 8;
     value hex = caml_alloc_string(len);
-    if (tohex_Key256(k, (unsigned char *)String_val(hex), len)) {
-        CAMLreturn(hex);
-    } else {
-        caml_failwith("failure in C code: tohex_Key256");
-    }
+    const bool ok = tohex_Key256(k, (unsigned char *)String_val(hex), len);
+    release_Key256(k);
+    if (!ok) caml_failwith("failure in C code: tohex_Key256");
+    CAMLreturn(hex);
 }
 } // extern C
 
@@ -98,11 +99,10 @@ value cpp_string_hmac_sha256(value vk, value vm)
     auto k = hmac_Sha256(klen, key, mlen, m);
     const int len = len_Key256(k) * 2 / 8;
     value hex = caml_alloc_string(len);
-    if (tohex_Key256(k, (unsigned char *)String_val(hex), len)) {
-        CAMLreturn(hex);
-    } else {
-        caml_failwith("failure in C code: tohex_Key256");
-    }
+    const bool ok = tohex_Key256(k, (unsigned char *)String_val(hex), len);
+    release_Key256(k);
+    if (!ok) caml_failwith("failure in C code: tohex_Key256");
+    CAMLreturn(hex);
 }
 } // extern C
 
@@ -119,11 +119,10 @@ value cpp_buffer_hmac_sha256(value vk, value vb)
     auto k = hmac_Sha256(klen, key, b->_len, b->_buf);
     const int len = len_Key256(k) * 2 / 8;
     value hex = caml_alloc_string(len);
-    if (tohex_Key256(k, (unsigned char *)String_val(hex), len)) {
-        CAMLreturn(hex);
-    } else {
-        caml_failwith("failure in C code: tohex_Key256");
-    }
+    const bool ok = tohex_Key256(k, (unsigned char *)String_val(hex), len);
+    release_Key256(k);
+    if (!ok) caml_failwith("failure in C code: tohex_Key256");
+    CAMLreturn(hex);
 }
 } // extern C
 
@@ -141,11 +140,10 @@ value cpp_string_hmac_md5(value vk, value vm)
     auto k = hmac_Md5(klen, key, mlen, m);
     const int len = len_Key128(k) * 2 / 8;
     value hex = caml_alloc_string(len);
-    if (tohex_Key128(k, (unsigned char *)String_val(hex), len)) {
-        CAMLreturn(hex);
-    } else {
-        caml_failwith("failure in C code: tohex_Key128");
-    }
+    const bool ok = tohex_Key128(k, (unsigned char *)String_val(hex), len);
+    release_Key128(k);
+    if (!ok) caml_failwith("failure in C code: tohex_Key128");
+    CAMLreturn(hex);
 }
 } // extern C
 
@@ -162,11 +160,10 @@ value cpp_buffer_hmac_md5(value vk, value vb)
     auto k = hmac_Md5(klen, key, b->_len, b->_buf);
     const int len = len_Key128(k) * 2 / 8;
     value hex = caml_alloc_string(len);
-    if (tohex_Key128(k, (unsigned char *)String_val(hex), len)) {
-        CAMLreturn(hex);
-    } else {
-        caml_failwith("failure in C code: tohex_Key128");
-    }
+    const bool ok = tohex_Key128(k, (unsigned char *)String_val(hex), len);
+    release_Key128(k);
+    if (!ok) caml_failwith("failure in C code: tohex_Key128");
+    CAMLreturn(hex);
 }
 } // extern C
 
@@ -185,11 +182,10 @@ value cpp_string_hmac_sha1(value vk, value vm)
     auto k = hmac_Sha1(klen, key, mlen, m);
     const int len = len_Key160(k) * 2 / 8;
     value hex = caml_alloc_string(len);
-    if (tohex_Key160(k, (unsigned char *)String_val(hex), len)) {
-        CAMLreturn(hex);
-    } else {
-        caml_failwith("failure in C code: tohex_Key160");
-    }
+    const bool ok = tohex_Key160(k, (unsigned char *)String_val(hex), len);
+    release_Key160(k);
+    if (!ok) caml_failwith("failure in C code: tohex_Key160");
+    CAMLreturn(hex);
 }
 } // extern C
 
@@ -206,10 +202,9 @@ value cpp_buffer_hmac_sha1(value vk, value vb)
     auto k = hmac_Sha1(klen, key, b->_len, b->_buf);
     const int len = len_Key160(k) * 2 / 8;
     value hex = caml_alloc_string(len);
-    if (tohex_Key160(k, (unsigned char *)String_val(hex), len)) {
-        CAMLreturn(hex);
-    } else {
-        caml_failwith("failure in C code: tohex_Key160");
-    }
+    const bool ok = tohex_Key160(k, (unsigned char *)String_val(hex), len);
+    release_Key160(k);
+    if (!ok) caml_failwith("failure in C code: tohex_Key160");
+    CAMLreturn(hex);
 }
 } // extern C

@@ -4,6 +4,20 @@ All notable changes to this project are documented in this file.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project uses [Semantic Versioning](https://semver.org/).
 
+## [3.0.3] - 2026-12-07
+
+### Added
+- sanitizers run in CI
+- OCaml stubs to HMAC-SHA3-256
+
+### Fixed
+- HMAC-SHA3-256
+
+## [3.0.2] - 2026-12-05
+
+### Added
+- HMAC-SHA3-256
+
 ## [3.0.1] - 2026-12-04
 
 ### Added

@@ -1,0 +1,4 @@
+(test
+ (name test_hmac)
+ (flags :standard -cclib -lstdc++)
+ (libraries elykseer_crypto mlcpp_cstdio))

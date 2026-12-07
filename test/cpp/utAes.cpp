@@ -377,9 +377,9 @@ BOOST_AUTO_TEST_CASE( c_small_encrypt_then_decrypt )
   const unsigned char msg[] = "all my precious data are save, so I will sleep fine!";
   unsigned char buf[lxr::Aes::datasz];
 
-  CKey256 *_k = mk_Key256();
-  CKey128 *_iv = mk_Key128();
-  CAesEncrypt * _aesenc = mk_AesEncrypt(_k, _iv);
+  std::unique_ptr<CKey256, decltype(&release_Key256)> _k{mk_Key256(), &release_Key256};
+  std::unique_ptr<CKey128, decltype(&release_Key128)> _iv{mk_Key128(), &release_Key128};
+  CAesEncrypt * _aesenc = mk_AesEncrypt(_k.get(), _iv.get());
   int mlen = std::strlen((const char*)msg);
   int lenc = 0;
   int copied = 0;
@@ -402,7 +402,7 @@ BOOST_AUTO_TEST_CASE( c_small_encrypt_then_decrypt )
   release_AesEncrypt(_aesenc);
 
   // decrypt and compare to original message
-  CAesDecrypt * _aesdec = mk_AesDecrypt(_k, _iv);
+  CAesDecrypt * _aesdec = mk_AesDecrypt(_k.get(), _iv.get());
   int ldec = 0;
   copied = 0;
   ldec = proc_AesDecrypt(_aesdec, lenc, buf);
@@ -486,9 +486,9 @@ BOOST_AUTO_TEST_CASE( c_encrypt_decrypt_with_databuffers_sz )
   unsigned char bufin[lxr::Aes::datasz];
   unsigned char bufout[lxr::Aes::datasz];
 
-  CKey256 *_k = mk_Key256();
-  CKey128 *_iv = mk_Key128();
-  CAesEncrypt * _aesenc = mk_AesEncrypt(_k, _iv);
+  std::unique_ptr<CKey256, decltype(&release_Key256)> _k{mk_Key256(), &release_Key256};
+  std::unique_ptr<CKey128, decltype(&release_Key128)> _iv{mk_Key128(), &release_Key128};
+  CAesEncrypt * _aesenc = mk_AesEncrypt(_k.get(), _iv.get());
   int mlen = std::min((unsigned long)lxr::Aes::datasz, sizeof(msg));
   int lenc = 0;
   int copied = 0;
@@ -518,7 +518,7 @@ BOOST_AUTO_TEST_CASE( c_encrypt_decrypt_with_databuffers_sz )
 
   // decrypt and compare to original message
   memset(bufin, '.', lxr::Aes::datasz);
-  CAesDecrypt * _aesdec = mk_AesDecrypt(_k, _iv);
+  CAesDecrypt * _aesdec = mk_AesDecrypt(_k.get(), _iv.get());
   int ldec = 0;
   ldec = proc_AesDecrypt(_aesdec, copied, bufout);
   copied = 0;
