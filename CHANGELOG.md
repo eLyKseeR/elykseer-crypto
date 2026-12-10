@@ -4,6 +4,23 @@ All notable changes to this project are documented in this file.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project uses [Semantic Versioning](https://semver.org/).
 
+## [3.1.0] - unreleased
+
+### Added
+- OpenPGP in OCaml, as a library of its own: `elykseer_crypto.gpg` with `Gpg.sign_encrypt`
+  (several recipients, signed) and `Gpg.decrypt_verify` (only content signed by the expected
+  key). Keys are named by their full fingerprint.
+- `lxr::Gpg::sign_encrypt`, `decrypt_verify` and `error`
+
+### Changed
+- libgpg-error, libassuan and gpgme (LGPL) are built and linked as shared libraries; they are
+  no longer part of `libelykseer-crypto.a`. C++ programs that use `lxr::Gpg` link gpgme.
+
+### Fixed
+- `lxr::Gpg` leaked contexts, keys and buffers, changed the locale of the process
+  (`setlocale`), lost the sender set with `set_sender`, and could crash when `istream` or
+  `encrypt_to_key` were used before there was a stream
+
 ## [3.0.3] - 2026-12-07
 
 ### Added

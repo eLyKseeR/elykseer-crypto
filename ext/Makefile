@@ -69,38 +69,52 @@ check_ranlib:
 	@[ -n "$(RANLIB)" ] && type $(RANLIB) 2> /dev/null
 
 
+# libgpg-error, libassuan and gpgme are LGPL: they are built as shared libraries.
+# Static ones of an earlier build are removed, so that nothing links them
+ifeq ($(uname_s),Darwin)
+	SHLIB := dylib
+else
+	SHLIB := so
+endif
+ifdef CROSS_COMPILATION
+	SHLIB := dll.a
+endif
+
 make_exts: makedirs make_libgpg_error make_libassuan make_gpgme make_openssl
 	echo "all done."
 
-fset_libgpg_error := $(TARGETDIR)/include/gpg-error.h $(TARGETDIR)/lib/libgpg-error.a
+fset_libgpg_error := $(TARGETDIR)/include/gpg-error.h $(TARGETDIR)/lib/libgpg-error.$(SHLIB)
 make_libgpg_error: $(fset_libgpg_error)
 $(fset_libgpg_error):
 	echo "making libgpg-error"
 	cd ./libgpg-error; \
 	./autogen.sh; \
-	./configure --enable-static --disable-shared  --disable-doc --with-pic --prefix=${TARGETDIR} --enable-install-gpg-error-config ${HOST_SELECTOR}; \
+	./configure --disable-static --enable-shared --disable-doc --prefix=${TARGETDIR} --enable-install-gpg-error-config ${HOST_SELECTOR}; \
+	$(MAKE) clean; \
 	$(MAKE); \
-	$(MAKE) install
+	$(MAKE) install && rm -f ${TARGETDIR}/lib/libgpg-error.a
 
-fset_libassuan := $(TARGETDIR)/include/assuan.h $(TARGETDIR)/lib/libassuan.a
+fset_libassuan := $(TARGETDIR)/include/assuan.h $(TARGETDIR)/lib/libassuan.$(SHLIB)
 make_libassuan: $(fset_libassuan)
 $(fset_libassuan):
 	echo "making libassuan"
 	cd ./libassuan; \
 	./autogen.sh; \
-	./configure --enable-static --disable-shared  --disable-doc --with-pic --prefix=${TARGETDIR} --with-libgpg-error-prefix=${TARGETDIR} ${HOST_SELECTOR}; \
+	./configure --disable-static --enable-shared --disable-doc --prefix=${TARGETDIR} --with-libgpg-error-prefix=${TARGETDIR} ${HOST_SELECTOR}; \
+	$(MAKE) clean; \
 	$(MAKE); \
-	$(MAKE) install
+	$(MAKE) install && rm -f ${TARGETDIR}/lib/libassuan.a
 
-fset_gpgme := $(TARGETDIR)/include/gpgme.h $(TARGETDIR)/lib/libgpgme.a
+fset_gpgme := $(TARGETDIR)/include/gpgme.h $(TARGETDIR)/lib/libgpgme.$(SHLIB)
 make_gpgme: $(fset_gpgme)
 $(fset_gpgme):
 	echo "making gpgme"
 	cd ./gpgme; \
 	./autogen.sh; \
-	./configure --enable-static --disable-shared --disable-gpgsm-test --disable-g13-test --disable-gpg-test --disable-gpgconf-test --disable-doc --with-pic --with-libassuan-prefix=${TARGETDIR} --with-libgpg-error-prefix=${TARGETDIR} --prefix=${TARGETDIR} ${HOST_SELECTOR}; \
+	./configure --disable-static --enable-shared --disable-gpgsm-test --disable-g13-test --disable-gpg-test --disable-gpgconf-test --disable-doc --with-libassuan-prefix=${TARGETDIR} --with-libgpg-error-prefix=${TARGETDIR} --prefix=${TARGETDIR} ${HOST_SELECTOR}; \
+	$(MAKE) clean; \
 	$(MAKE); \
-	$(MAKE) install
+	$(MAKE) install && rm -f ${TARGETDIR}/lib/libgpgme.a
 
 fset_openssl:= $(TARGETDIR)/include/openssl/opensslconf.h $(TARGETDIR)/lib/libcrypto.a $(TARGETDIR)/lib/libssl.a
 make_openssl: $(fset_openssl)

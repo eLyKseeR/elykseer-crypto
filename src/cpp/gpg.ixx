@@ -23,6 +23,7 @@ module;
 #include <iostream>
 #include <optional>
 #include <string>
+#include <vector>
 
 
 export module lxr_gpg;
@@ -46,6 +47,19 @@ class Gpg
         std::istream & istream();
         bool decrypt_from_file(std::string const & fpath);
         std::optional<std::string> decrypt_from_buffer(std::string const & buffer);
+        // The two below name keys by the full fingerprint of their primary key.
+        // Encrypts to all recipients and signs with the secret key of signer;
+        // returns an armored message
+        std::optional<std::string> sign_encrypt(std::vector<std::string> const & recipients,
+                                                std::string const & signer,
+                                                std::string const & msg);
+        // Returns the content only if it carries a good signature of signer.
+        // Signatures of revoked keys are rejected; a key that expired meanwhile
+        // is accepted, so that archived data stays readable
+        std::optional<std::string> decrypt_verify(std::string const & cipher,
+                                                  std::string const & signer);
+        // why the last of the two failed
+        std::string const & error() const;
     private:
         Gpg(Gpg const &) = delete;
         Gpg & operator=(Gpg const &) = delete;

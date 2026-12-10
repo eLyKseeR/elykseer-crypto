@@ -1,0 +1,21 @@
+; OpenPGP, a library of its own: only programs that use it link gpgme.
+; The C++ code is in libelykseer-crypto (see ../lib), gpgme is found with
+; pkg-config: set PKG_CONFIG_PATH to ext/<system>_<machine>/lib/pkgconfig for the
+; one built in ext/, otherwise that of the system is used
+(library
+ (name elykseer_crypto_gpg)
+ (public_name elykseer_crypto.gpg)
+ (no_dynlink)
+ (modules gpg)
+ (c_library_flags (:include gpg_libs.sexp) -lstdc++)
+ (foreign_stubs (language cxx) (flags (:standard \ -std=gnu++11) -std=c++20 -fno-exceptions)
+   (names gpg_stubs))
+ (libraries elykseer_crypto))
+
+; the rpath lets programs find a gpgme that is not in the system's directories
+(rule
+ (targets gpg_libs.sexp)
+ (deps (env_var PKG_CONFIG_PATH))
+ (action
+  (with-stdout-to %{targets}
+   (system "libs=$(pkg-config --libs gpgme) && dir=$(pkg-config --variable=libdir gpgme) && echo \"($libs -Wl,-rpath,$dir)\""))))

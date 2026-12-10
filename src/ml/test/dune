@@ -1,4 +1,10 @@
 (test
  (name test_hmac)
+ (modules test_hmac)
  (flags :standard -cclib -lstdc++)
  (libraries elykseer_crypto mlcpp_cstdio))
+
+(test
+ (name test_gpg)
+ (modules test_gpg)
+ (libraries elykseer_crypto.gpg unix))

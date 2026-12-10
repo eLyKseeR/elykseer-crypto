@@ -29,11 +29,17 @@ export CPPFLAGS="-I$(pwd)/../win64/include"
 export LDFLAGS="-L$(pwd)/../win64/lib"
 
 libgpg-error
-	./configure --enable-static --disable-shared  --disable-doc --prefix=$(pwd)/../win64 --enable-install-gpg-error-config
+	./configure --disable-static --enable-shared --disable-doc --prefix=$(pwd)/../win64 --enable-install-gpg-error-config
 libassuan
-	./configure --enable-static --disable-shared  --disable-doc --prefix=$(pwd)/../win64
+	./configure --disable-static --enable-shared --disable-doc --prefix=$(pwd)/../win64
 gpgme
-	./configure --enable-static --disable-shared --enable-languages=cpp --disable-gpgsm-test --disable-g13-test --disable-gpg-test --disable-gpgconf-test --with-libassuan-prefix=$(pwd)/../win64  --with-libgpg-error-prefix=$(pwd)/../win64  --prefix=$(pwd)/../win64
+	./configure --disable-static --enable-shared --disable-gpgsm-test --disable-g13-test --disable-gpg-test --disable-gpgconf-test --with-libassuan-prefix=$(pwd)/../win64  --with-libgpg-error-prefix=$(pwd)/../win64  --prefix=$(pwd)/../win64
+
+The three are built as shared libraries (LGPL). Programs that use them find them in
+`ext/<system>_<machine>/lib`; install them with the program for use elsewhere. The OCaml
+library `elykseer_crypto.gpg` finds gpgme with pkg-config:
+
+	export PKG_CONFIG_PATH=$(pwd)/<system>_<machine>/lib/pkgconfig
 
 
 (from https://gnupg.org/ftp/gcrypt/)

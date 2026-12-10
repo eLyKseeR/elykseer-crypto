@@ -25,8 +25,8 @@ endif()
 
 # The version number.
 set (${PROJECT_NAME}_VERSION_MAJOR 3)
-set (${PROJECT_NAME}_VERSION_MINOR 0)
-set (${PROJECT_NAME}_VERSION_PATCH 3)
+set (${PROJECT_NAME}_VERSION_MINOR 1)
+set (${PROJECT_NAME}_VERSION_PATCH 0)
 set (${PROJECT_NAME}_VERSION_STRING ${elykseer-crypto_VERSION_MAJOR}.${elykseer-crypto_VERSION_MINOR}.${elykseer-crypto_VERSION_PATCH})
 
 option(RUN_ADDRESS_SANITIZER "using Clang you can turn on address sanitizer in Debug")
@@ -128,17 +128,13 @@ SET_TARGET_PROPERTIES(libopensslssl_s PROPERTIES IMPORTED_LOCATION ${CRYPTO_OPEN
 set(CRYPTO_LIBS "libopensslcrypto_s" "libopensslssl_s")
 set(CRYPTO_LIBPATHS ${CRYPTO_OPENSSL_SSL_LIBPATH} ${CRYPTO_OPENSSL_CRYPTO_LIBPATH})
 
-# GPGme
-#pkg_check_modules(GPGME REQUIRED gpgme)
-#pkg_check_modules(ASSUAN REQUIRED libassuan)
-#pkg_check_modules(GPGerror REQUIRED gpg-error)
-add_library(libgpgme_s STATIC IMPORTED)
-add_library(libassuan_s STATIC IMPORTED)
-add_library(libgpg-error_s STATIC IMPORTED)
-SET_TARGET_PROPERTIES(libgpgme_s PROPERTIES IMPORTED_LOCATION "${CMAKE_HOME_DIRECTORY}/ext/${EXT_PATH}/lib/libgpgme.a")
-SET_TARGET_PROPERTIES(libassuan_s PROPERTIES IMPORTED_LOCATION "${CMAKE_HOME_DIRECTORY}/ext/${EXT_PATH}/lib/libassuan.a")
-SET_TARGET_PROPERTIES(libgpg-error_s PROPERTIES IMPORTED_LOCATION "${CMAKE_HOME_DIRECTORY}/ext/${EXT_PATH}/lib/libgpg-error.a")
-set(GPG_LIBS "libgpgme_s" "libassuan_s" "libgpg-error_s")
+# GPGme: the shared libraries built in ext/ (LGPL, linked dynamically)
+foreach(gpglib gpgme assuan gpg-error)
+  find_library(LXR_LIB_${gpglib} NAMES ${gpglib}
+               HINTS "${CMAKE_HOME_DIRECTORY}/ext/${EXT_PATH}/lib"
+               NO_DEFAULT_PATH REQUIRED)
+  list(APPEND GPG_LIBS "${LXR_LIB_${gpglib}}")
+endforeach()
 
 # address sanitizer
 IF(RUN_ADDRESS_SANITIZER)

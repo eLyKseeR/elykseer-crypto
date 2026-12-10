@@ -12,6 +12,7 @@ set(LIB_PRIVATE_SRCS
   global.cpp
   global_cbindings.cpp
   gpg.cpp
+  gpg_cbindings.cpp
   key.cpp
   key96.cpp
   key96_cbindings.cpp
@@ -103,6 +104,7 @@ target_sources(${PROJECT_NAME}_${CMAKE_BUILD_TYPE}_s
 target_link_libraries(${PROJECT_NAME}_${CMAKE_BUILD_TYPE}_s PUBLIC
   ${libs}
   ${CRYPTO_LIBS}
+  ${GPG_LIBS}
 )
 if(OpenMP_CXX_FOUND)
   target_link_libraries (${PROJECT_NAME}_${CMAKE_BUILD_TYPE}_s PUBLIC
@@ -110,7 +112,8 @@ if(OpenMP_CXX_FOUND)
 endif()
 target_compile_features(${PROJECT_NAME}_${CMAKE_BUILD_TYPE}_s PUBLIC cxx_std_20)
 
-# combine all static libs into one
+# combine all static libs into one. gpgme, libassuan and libgpg-error are not
+# among them: they are LGPL and stay shared. Who uses lxr::Gpg links gpgme
 IF(${CMAKE_BUILD_TYPE} MATCHES "Debug")
 set(LIBRARY_NAME "lib${PROJECT_NAME}_d.a")
 ELSE()
@@ -121,9 +124,6 @@ IF(${CMAKE_SYSTEM_NAME} MATCHES "Darwin")
   add_custom_command(OUTPUT ${LIBRARY_NAME}
     COMMAND libtool -static -o ${LIBRARY_NAME}
           ${LIB_PREFIX}${PROJECT_NAME}_${CMAKE_BUILD_TYPE}_s.a
-          ../../../ext/${EXT_PATH}/lib/libgpgme.a
-          ../../../ext/${EXT_PATH}/lib/libgpg-error.a
-          ../../../ext/${EXT_PATH}/lib/libassuan.a
           ${CRYPTO_LIBPATHS}
         DEPENDS ${PROJECT_NAME}_${CMAKE_BUILD_TYPE}_s 
         COMMENT "combining static libraries into ${LIBRARY_NAME}"
@@ -139,9 +139,6 @@ ELSE()
   file(WRITE "${CMAKE_CURRENT_BINARY_DIR}/lib_${CMAKE_BUILD_TYPE}.mri"
 "create ${LIBRARY_NAME}\n\
 addlib ${LIB_PREFIX}${PROJECT_NAME}_${CMAKE_BUILD_TYPE}_s.a\n\
-addlib ../../../ext/${EXT_PATH}/lib/libgpgme.a\n\
-addlib ../../../ext/${EXT_PATH}/lib/libgpg-error.a\n\
-addlib ../../../ext/${EXT_PATH}/lib/libassuan.a\n\
 ${CRYPTO_STRING_LIBS}\n\
 save\n\
 end")
