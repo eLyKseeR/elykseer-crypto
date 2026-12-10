@@ -7,15 +7,18 @@
  (public_name elykseer_crypto.gpg)
  (no_dynlink)
  (modules gpg)
- (c_library_flags (:include gpg_libs.sexp) -lstdc++)
+ (c_library_flags :standard -lstdc++)
+ (library_flags (:include gpg_libs.sexp))
  (foreign_stubs (language cxx) (flags (:standard \ -std=gnu++11) -std=c++20 -fno-exceptions)
    (names gpg_stubs))
  (libraries elykseer_crypto))
 
-; the rpath lets programs find a gpgme that is not in the system's directories
+; Flags of the link of a program. libelykseer-crypto is named again in front of
+; gpgme: its GPG objects need it, and the GNU linker resolves from left to right.
+; The rpath lets programs find a gpgme that is not in the system's directories
 (rule
  (targets gpg_libs.sexp)
  (deps (env_var PKG_CONFIG_PATH))
  (action
   (with-stdout-to %{targets}
-   (system "libs=$(pkg-config --libs gpgme) && dir=$(pkg-config --variable=libdir gpgme) && echo \"($libs -Wl,-rpath,$dir)\""))))
+   (system "libs=$(pkg-config --libs gpgme) && dir=$(pkg-config --variable=libdir gpgme) && printf '(' && printf -- '-cclib %s ' -lelykseer-crypto_cpp $libs -Wl,-rpath,$dir && printf ')'"))))
