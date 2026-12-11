@@ -62,12 +62,12 @@ jobs:
           else
             repos=
           fi
-          ACTUAL_HASHES=$(git submodule status "$repos" | cut -d' ' -f2,3)
+          ACTUAL_HASHES=$(git submodule status $repos | cut -d' ' -f2,3)
           echo ${ACTUAL_HASHES}
           # Extract expected hashes from VERSIONS and compare
           while IFS=' ' read -r mhash mpath; do
-            version_hash=$(cat ext/VERSIONS | grep "$mpath" | cut -d' ' -f3)
-            if [ -n "${version_hash}" -a "$mhash" != "$version_hash" ]; then
+            version_hash=$(cat ext/VERSIONS | grep "$mpath" | cut -d' ' -f3 || true)
+            if [ "$mhash" != "$version_hash" ]; then
               echo "❌ ERROR: $mpath version mismatch"
               echo "   Expected: $version_hash"
               echo "   Actual:   $mhash"
@@ -75,7 +75,7 @@ jobs:
             else
               echo "✓ $mpath @ $version_hash"
             fi
-          done <<< ${ACTUAL_HASHES} 
+          done <<< "${ACTUAL_HASHES}"
           echo "✅ All submodule versions in ext/VERSIONS are valid."
       - name: cache dependencies
         if: steps.prebuilt.outputs.hit != 'true'
